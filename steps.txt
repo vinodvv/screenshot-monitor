@@ -1,0 +1,19 @@
+Automated Screenshot Monitoring App
+
+Create an automated screenshot monitor that:
+
+- Captures screenshots of the entire screen
+- Automatically takes screenshots at 30-minute intervals
+- Attaches each screenshot to an email and sends it to a specified address
+- Runs continuously in the background with time-based scheduling
+- Displays status messages for each screenshot and email sent
+
+
+1. Start with setup_screenshot_directory() - Simplest function
+
+- Create screenshot directory if it doesn't exist
+
+TODO: Implement directory creation logic
+- Check if directory exists
+- Create directory if needed
+- Print status message
