@@ -17,3 +17,14 @@ TODO: Implement directory creation logic
 - Check if directory exists
 - Create directory if needed
 - Print status message
+
+2. Capture Screenshot Function
+- Captures screenshot and save it with timestamp
+
+TODO: Implement screenshot capture logic
+- Generate timestamp for filename
+- Create full filepath
+- Capture screenshot using pyautogui
+- Save screenshot to file
+- Print status message
+- Return filepath or None if error
