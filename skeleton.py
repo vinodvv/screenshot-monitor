@@ -26,21 +26,28 @@ import schedule
 # ============================================================================
 # CONFIGURATION SECTION
 # ============================================================================
-EMAIL_ADDRESS = ""  # TODO: Add your email address
-EMAIL_PASSWORD = ""  # TODO: Add your email app password
-RECIPIENT_EMAIL = ""  # TODO: Add recipient email address
-INTERVAL_MINUTES = 30  # TODO: Set screenshot interval
-SCREENSHOT_DIR = "screenshots"  # TODO: Set screenshot directory path
+SCREENSHOT_DIR = "screenshots"
 
 
 # ============================================================================
 # SETUP FUNCTIONS
 # ============================================================================
+def load_credentials():
+    """
+    Load credentials from .env
+
+    EMAIL_ADDRESS = ""   Add your email address
+    EMAIL_PASSWORD = ""  Add your email app password
+    RECIPIENT_EMAIL = ""  Add recipient email address
+    - Check environment variables exists
+    """
+    pass
+
+
 def setup_screenshot_directory():
     """
     Create screenshot directory if it doesn't exist
 
-    TODO: Implement directory creation logic
     - Check if directory exists
     - Create directory if needed
     - Print status message
@@ -55,7 +62,6 @@ def capture_screenshot():
     """
     Capture a screenshot and save it with timestamp
 
-    TODO: Implement screenshot capture logic
     - Generate timestamp for filename
     - Create full filepath
     - Capture screenshot using pyautogui
@@ -69,12 +75,41 @@ def capture_screenshot():
 # ============================================================================
 # EMAIL FUNCTIONS
 # ============================================================================
-def send_email_with_screenshot(screenshot_path):
+def login_to_email(email_address, email_password):
+    """
+    Login to your Gmail with email address and app password
+
+    :param email_address: EMAIL_ADDRESS from .env
+    :param email_password: EMAIL_PASSWORD from .env
+    :return:
+
+    - Connect to SMTP server
+    """
+    pass
+
+
+def create_content(screenshot_path, email_address, recipient_email):
+    """
+    Create an email with subject, attachment
+    :param screenshot_path: screenshot
+    :param email_address: email_address
+    :param recipient_email: recipient_email from .env
+    :return: email message, filename
+
+    - Create email message with MIMEMultipart
+    - Set email headers (From, To, Subject)
+    - Add email body text
+    - Attach screenshot file
+    """
+    pass
+
+
+def take_screenshoot_and_send():
     """
     Send email with screenshot attachment
 
-    TODO: Implement email sending logic
-    - Create email message with MIMEMultipart
+    - Check directory creation
+    - Capture screenshot
     - Set email headers (From, To, Subject)
     - Add email body text
     - Attach screenshot file
@@ -82,23 +117,6 @@ def send_email_with_screenshot(screenshot_path):
     - Send email
     - Delete screenshot after sending
     - Print status messages
-    - Return True/False for success/failure
-    """
-    pass
-
-
-# ============================================================================
-# MAIN TASK FUNCTION
-# ============================================================================
-def take_screenshot_and_send():
-    """
-    Main function to capture screenshot and send via email
-
-    TODO: Implement main task logic
-    - Print start message with timestamp
-    - Call capture_screenshot()
-    - If screenshot successful, call send_email_with_screenshot()
-    - Print completion message
     """
     pass
 
@@ -106,23 +124,8 @@ def take_screenshot_and_send():
 # ============================================================================
 # MAIN EXECUTION
 # ============================================================================
-def main():
-    """
-    Main execution function with scheduler
-
-    TODO: Implement main program flow
-    - Print welcome/configuration message
-    - Call setup_screenshot_directory()
-    - Schedule task with 'schedule' library
-    - Take first screenshot immediately
-    - Run infinite loop with schedule.run_pending()
-    - Handle KeyboardInterrupt for graceful shutdown
-    """
-    pass
-
-
-# ============================================================================
-# ENTRY POINT
-# ============================================================================
-if __name__ == "__main__":
-    main()
+# Run once immediately
+# Call take_screenshot_and_send() function
+# Schedule to run every hour
+# Schedule task with 'schedule' library
+# Run infinite loop with schedule.run_pending()

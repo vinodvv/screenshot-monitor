@@ -6,6 +6,8 @@ from email import encoders
 from dotenv import load_dotenv
 import pyautogui
 from datetime import datetime
+import schedule
+import time
 import os
 
 
@@ -54,7 +56,7 @@ def login_to_email(email_address, email_password):
     return smtp
 
 
-def create_content(screenshot_path):
+def create_content(screenshot_path, email_address, recipient_email):
     try:
         msg = MIMEMultipart()
         msg['From'] = email_address
@@ -66,35 +68,57 @@ def create_content(screenshot_path):
         msg.attach(MIMEText(message, 'plain'))
 
         # Attach screenshot
-        filepath = screenshot
-        filename = os.path.basename(filepath)
-        with open(filepath, 'rb') as attachment:
+        # filepath = screenshot
+        filename = os.path.basename(screenshot_path)
+        with open(screenshot_path, 'rb') as attachment:
             part = MIMEBase('image', 'png')
             part.set_payload(attachment.read())
             encoders.encode_base64(part)  # Encode in base64
             part.add_header('Content-Disposition', f'attachment; filename={filename}')
             msg.attach(part)
-        return msg, screenshot_path, filename
+        return msg, filename
     except Exception as e:
         print(f"[ERROR] Failed to create email content: {str(e)}")
-        return []
+        return None, None
 
 
-setup_screenshot_directory()
-screenshot = capture_screenshot()
-email_address, email_password, recipient_email = load_credentials()
-msg, filepath, filename = create_content(screenshot)
+def take_screenshot_and_send():
+    setup_screenshot_directory()
+    screenshot = capture_screenshot()
+    if not screenshot:
+        return
 
-# Send email using Gmail SMTP
-smtp = login_to_email(email_address, email_password)
+    email_address, email_password, recipient_email = load_credentials()
+    msg, filename = create_content(screenshot, email_address, recipient_email)
+    if msg is None:
+        return
+    
+    # Send email using Gmail SMTP
+    smtp = login_to_email(email_address, email_password)
 
-try:
-    smtp.send_message(msg)
-    print(f"[SUCCESS] Email sent to {recipient_email} with screenshot: {filename}")
-    # Delete screenshot after successful email send
-    os.remove(filepath)
-    print(f"[INFO] Deleted local screenshot: {filename}")
-except Exception as e:
-    print(f"[ERROR] Email sending failed: {str(e)}")
-finally:
-    smtp.quit()
+    try:
+        smtp.send_message(msg)
+        print(f"[SUCCESS] Email sent to {recipient_email} with screenshot: {filename}")
+        # Delete screenshot after successful email send
+        os.remove(screenshot)
+        print(f"[INFO] Deleted local screenshot: {filename}")
+    except Exception as e:
+        print(f"[ERROR] Email sending failed: {str(e)}")
+    finally:
+        smtp.quit()
+
+
+def main():
+    # Run once immediately
+    take_screenshot_and_send()
+
+    # Schedule to run every hour
+    schedule.every().hour.do(take_screenshot_and_send)
+    print("[INFO] Scheduler started. Taking screenshot every hour...")
+    while True:
+        schedule.run_pending()  # run due jobs
+        time.sleep(1)
+
+
+if __name__ == "__main__":
+    main()
