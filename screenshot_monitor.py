@@ -172,17 +172,20 @@ def main():
     :return:
     """
     # Run once immediately
-    take_screenshot_and_send()
+    try:
+        take_screenshot_and_send()
 
-    # Schedule to run every hour
-    schedule.every(INTERVAL_MINUTES).minutes.do(take_screenshot_and_send)
-    print(f"[INFO] Scheduler started. Taking screenshot every {INTERVAL_MINUTES} minutes...")
-    while True:
-        try:
+        # Schedule to run every hour
+        schedule.every(INTERVAL_MINUTES).minutes.do(take_screenshot_and_send)
+        print(f"[INFO] Scheduler started. Taking screenshot every {INTERVAL_MINUTES} minutes...")
+        while True:
             schedule.run_pending()
-        except Exception as e:
-            print(f"[ERROR] Scheduler run failed: {str(e)}")
-        time.sleep(1)
+            time.sleep(1)
+    except Exception as e:
+        print(f"[ERROR] Scheduler run failed: {str(e)}")
+    except KeyboardInterrupt:
+        print("\n[INFO] Exiting Screenshot Monitor")
+
 
 
 if __name__ == "__main__":
