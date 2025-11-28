@@ -67,13 +67,14 @@ def create_content(screenshot_path):
 
         # Attach screenshot
         filepath = screenshot
+        filename = os.path.basename(filepath)
         with open(filepath, 'rb') as attachment:
             part = MIMEBase('image', 'png')
             part.set_payload(attachment.read())
             encoders.encode_base64(part)  # Encode in base64
             part.add_header('Content-Disposition', f'attachment; filename={filename}')
             msg.attach(part)
-        return msg, screenshot_path
+        return msg, screenshot_path, filename
     except Exception as e:
         print(f"[ERROR] Failed to create email content: {str(e)}")
         return []
@@ -82,9 +83,7 @@ def create_content(screenshot_path):
 setup_screenshot_directory()
 screenshot = capture_screenshot()
 email_address, email_password, recipient_email = load_credentials()
-msg, filepath = create_content(screenshot)
-
-filename = os.path.basename(filepath)
+msg, filepath, filename = create_content(screenshot)
 
 # Send email using Gmail SMTP
 smtp = login_to_email(email_address, email_password)
@@ -92,6 +91,9 @@ smtp = login_to_email(email_address, email_password)
 try:
     smtp.send_message(msg)
     print(f"[SUCCESS] Email sent to {recipient_email} with screenshot: {filename}")
+    # Delete screenshot after successful email send
+    os.remove(filepath)
+    print(f"[INFO] Deleted local screenshot: {filename}")
 except Exception as e:
     print(f"[ERROR] Email sending failed: {str(e)}")
 finally:
