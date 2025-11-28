@@ -10,10 +10,9 @@ Create an automated screenshot monitor that:
 
 
 1. Start with setup_screenshot_directory() - Simplest function
-
 - Create screenshot directory if it doesn't exist
 
-TODO: Implement directory creation logic
+Implement directory creation logic
 - Check if directory exists
 - Create directory if needed
 - Print status message
@@ -21,10 +20,17 @@ TODO: Implement directory creation logic
 2. Capture Screenshot Function
 - Captures screenshot and save it with timestamp
 
-TODO: Implement screenshot capture logic
+Implement screenshot capture logic
 - Generate timestamp for filename
 - Create full filepath
 - Capture screenshot using pyautogui
 - Save screenshot to file
 - Print status message
 - Return filepath or None if error
+
+
+3. Email Functions
+- Login to Gmail
+- Create email content
+- Send email with screenshot
+
