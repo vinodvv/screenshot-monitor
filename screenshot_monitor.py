@@ -1,3 +1,13 @@
+"""
+An automated screenshot monitor that:
+
+- Captures screenshots of the entire screen
+- Automatically takes screenshots at 30-minute intervals
+- Attaches each screenshot to an email and sends it to a specified address
+- Runs continuously in the background with time-based scheduling
+- Displays status messages for each screenshot and email sent
+"""
+
 import smtplib
 from email.mime.base import MIMEBase
 from email.mime.multipart import MIMEMultipart
@@ -15,6 +25,11 @@ SCREENSHOT_DIR = "screenshots"
 
 
 def load_credentials():
+    """
+    Load email credentials and recipient address from environment variables
+    :return:
+        tuple[str, str, str]: A tuple containing (email_address, email_password, recipient_email)
+    """
     load_dotenv()
     email_address = os.getenv("EMAIL_ADDRESS")
     email_password = os.getenv("EMAIL_PASSWORD")
@@ -25,14 +40,20 @@ def load_credentials():
 
 
 def setup_screenshot_directory():
-    """Create screenshot directory if it doesn't exist"""
+    """
+    Ensure the screenshot directory exists.
+    """
+
     if not os.path.exists(SCREENSHOT_DIR):
         os.makedirs(SCREENSHOT_DIR)
         print(f"[INFO] Created directory: {SCREENSHOT_DIR}")
 
 
 def capture_screenshot():
-    """Capture a screenshot and save it with timestamp"""
+    """
+    Capture a screenshot and save it with timestamp
+    :returns: The full file path of the saved screenshot
+    """
     try:
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = f"screenshot_{timestamp}.png"
@@ -50,6 +71,12 @@ def capture_screenshot():
 
 
 def login_to_email(email_address, email_password):
+    """
+    Create and authenticate an SMTP connection to Gmail
+    :param email_address: Sender email address
+    :param email_password: App password
+    :return: smtplib.SMTP
+    """
     smtp = smtplib.SMTP('smtp.gmail.com', 587)
     smtp.starttls()
     smtp.login(email_address, email_password)
@@ -57,6 +84,15 @@ def login_to_email(email_address, email_password):
 
 
 def create_content(screenshot_path, email_address, recipient_email):
+    """
+    Build the email message with a screenshot attachment.
+    :param screenshot_path: Full file path to the screenshot file
+    :param email_address: Sender email address
+    :param recipient_email: Recipient email address
+    :return:
+        tuple - msg: The constructed email message object
+              - filename: The screenshot file name
+    """
     try:
         msg = MIMEMultipart()
         msg['From'] = email_address
@@ -83,6 +119,10 @@ def create_content(screenshot_path, email_address, recipient_email):
 
 
 def take_screenshot_and_send():
+    """
+    Capture a screenshot, send it by email, and cleanup the file.
+    :return:
+    """
     setup_screenshot_directory()
     screenshot = capture_screenshot()
     if not screenshot:
@@ -109,6 +149,10 @@ def take_screenshot_and_send():
 
 
 def main():
+    """
+    Main loop, schedular: Start the hourly screenshot monitor scheduler.
+    :return:
+    """
     # Run once immediately
     take_screenshot_and_send()
 
