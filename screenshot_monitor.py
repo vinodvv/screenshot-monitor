@@ -22,6 +22,7 @@ import os
 
 
 SCREENSHOT_DIR = "screenshots"
+INTERVAL_MINUTES = 30  # half-hourly (60 for hourly)
 
 
 def load_credentials():
@@ -49,13 +50,29 @@ def setup_screenshot_directory():
         print(f"[INFO] Created directory: {SCREENSHOT_DIR}")
 
 
+def current_timestamp_file():
+    """
+    Timestamp helper function
+    :return:
+    """
+    return datetime.now().strftime("%Y%m%d_%H%M%S")
+
+
+def current_timestamp_human():
+    """
+    Timestamp helper function for locale
+    :return:
+    """
+    return datetime.now().strftime("%d-%m-%Y %H:%M:%S")
+
+
 def capture_screenshot():
     """
     Capture a screenshot and save it with timestamp
     :returns: The full file path of the saved screenshot
     """
     try:
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        timestamp = current_timestamp_file()
         filename = f"screenshot_{timestamp}.png"
         filepath = os.path.join(SCREENSHOT_DIR, filename)
 
@@ -97,10 +114,11 @@ def create_content(screenshot_path, email_address, recipient_email):
         msg = MIMEMultipart()
         msg['From'] = email_address
         msg['To'] = recipient_email
-        msg['Subject'] = f"Screenshot Monitor - {datetime.now().strftime("%d-%m-%Y %H:%M:%S")}"
+        timestamp_human = current_timestamp_human()
+        msg['Subject'] = f"Screenshot Monitor - {timestamp_human}"
 
         # Email body
-        message = f"Automated screenshot captured at {datetime.now().strftime("%d-%m-%Y %H:%M:%S")}"
+        message = f"Automated screenshot captured at {timestamp_human}"
         msg.attach(MIMEText(message, 'plain'))
 
         # Attach screenshot
@@ -157,10 +175,13 @@ def main():
     take_screenshot_and_send()
 
     # Schedule to run every hour
-    schedule.every().hour.do(take_screenshot_and_send)
-    print("[INFO] Scheduler started. Taking screenshot every hour...")
+    schedule.every(INTERVAL_MINUTES).minutes.do(take_screenshot_and_send)
+    print(f"[INFO] Scheduler started. Taking screenshot every {INTERVAL_MINUTES} minutes...")
     while True:
-        schedule.run_pending()  # run due jobs
+        try:
+            schedule.run_pending()
+        except Exception as e:
+            print(f"[ERROR] Scheduler run failed: {str(e)}")
         time.sleep(1)
 
 

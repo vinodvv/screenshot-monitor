@@ -35,10 +35,6 @@ SCREENSHOT_DIR = "screenshots"
 def load_credentials():
     """
     Load credentials from .env
-
-    EMAIL_ADDRESS = ""   Add your email address
-    EMAIL_PASSWORD = ""  Add your email app password
-    RECIPIENT_EMAIL = ""  Add recipient email address
     - Check environment variables exists
     """
     pass
